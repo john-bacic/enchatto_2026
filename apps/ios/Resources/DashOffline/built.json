@@ -1,5 +1,5 @@
 {
- "hash": "99e881698a6be73289eee3f8e8f3528db8999f63825d8e16cc928268b35466ae",
+ "hash": "8fa8557e47c48d33eef3b97aa4112fb1c1ae8fc11231c839f18e3791d4709891",
  "inputs": [
   "app/globals.css",
   "components/dash/dash.css",
@@ -11,6 +11,7 @@
   "components/ui/icon.tsx",
   "lib/dash/build.ts",
   "lib/dash/game.ts",
+  "lib/dash/haptics.ts",
   "lib/dash/level-names.ts",
   "lib/dash/levels/index.ts",
   "lib/dash/levels/kaiten-rush.ts",

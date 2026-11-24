@@ -5,6 +5,7 @@
 
 import { getLevel } from "./levels";
 import { DashScene } from "./scene";
+import { haptic } from "./haptics";
 import { preloadMusic, sfx, startMusic, stopMusic, unlockSound } from "./sfx";
 import { newPlayer, progressOf, spawnPoint, step, STEP } from "./sim";
 import {
@@ -197,8 +198,13 @@ export class DashGame {
     // The countdown's beeps
     const count = t < 0 ? Math.ceil(-t) : 0;
     if (count !== this.lastCount) {
-      if (count >= 1 && count <= 3) sfx.count();
-      else if (count === 0 && this.lastCount === 1) sfx.go();
+      if (count >= 1 && count <= 3) {
+        sfx.count();
+        if (me) haptic("count");
+      } else if (count === 0 && this.lastCount === 1) {
+        sfx.go();
+        if (me) haptic("go");
+      }
       this.lastCount = count;
     }
     // The music from "GO!" (or at once, for a race come back to after it started) until the round is put away
@@ -224,21 +230,39 @@ export class DashGame {
           n++;
           const ev = me.events;
           if (ev) {
-            if (ev & EV_JUMP) sfx.jump();
-            if (ev & EV_DIVE) sfx.dive();
-            if (ev & EV_LAND) sfx.land();
-            if (ev & EV_BOUNCE) sfx.bounce();
-            if (ev & EV_CHECKPOINT) sfx.checkpoint();
+            if (ev & EV_JUMP) {
+              sfx.jump();
+              haptic("jump");
+            }
+            if (ev & EV_DIVE) {
+              sfx.dive();
+              haptic("dive");
+            }
+            if (ev & EV_LAND) {
+              sfx.land();
+              haptic("land");
+            }
+            if (ev & EV_BOUNCE) {
+              sfx.bounce();
+              haptic("bounce");
+            }
+            if (ev & EV_CHECKPOINT) {
+              sfx.checkpoint();
+              haptic("checkpoint");
+            }
             if (ev & EV_HIT) {
               sfx.hit();
               this.scene.bump(0.3);
-              // A browser refuses a buzz before the first tap, and says so in the console
-              if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(40);
+              haptic("hit");
             }
-            if (ev & EV_FALL) sfx.fall();
+            if (ev & EV_FALL) {
+              sfx.fall();
+              haptic("fall");
+            }
             if (ev & EV_FINISH && this.finishedAt < 0) {
               this.finishedAt = this.simT;
               sfx.finish();
+              haptic("finish");
               this.opts.onFinish?.(this.simT);
             }
           }

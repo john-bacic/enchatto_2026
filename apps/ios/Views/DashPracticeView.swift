@@ -125,6 +125,7 @@ private struct DashPracticeWeb: UIViewRepresentable {
         configuration.mediaTypesRequiringUserActionForPlayback = []
         configuration.setURLSchemeHandler(DashOfflineFiles(), forURLScheme: DashOfflineFiles.scheme)
         configuration.userContentController.add(context.coordinator, name: DashPracticeWeb.channel)
+        configuration.userContentController.add(DashHaptics(), name: DashHaptics.channel)
 
         let web = WKWebView(frame: UIScreen.main.bounds, configuration: configuration)
         web.navigationDelegate = context.coordinator
@@ -152,6 +153,7 @@ private struct DashPracticeWeb: UIViewRepresentable {
 
     static func dismantleUIView(_ web: WKWebView, coordinator: Coordinator) {
         web.configuration.userContentController.removeScriptMessageHandler(forName: channel)
+        web.configuration.userContentController.removeScriptMessageHandler(forName: DashHaptics.channel)
         web.stopLoading()
     }
 

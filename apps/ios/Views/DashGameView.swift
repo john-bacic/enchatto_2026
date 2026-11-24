@@ -183,6 +183,7 @@ final class DashWebStore: NSObject, ObservableObject {
     func close() {
         watchdog?.cancel()
         web?.configuration.userContentController.removeScriptMessageHandler(forName: DashWebStore.channel)
+        web?.configuration.userContentController.removeScriptMessageHandler(forName: DashHaptics.channel)
         web?.stopLoading()
         web?.removeFromSuperview()
         web = nil
@@ -226,6 +227,7 @@ final class DashWebStore: NSObject, ObservableObject {
         content.addUserScript(WKUserScript(source: bootstrap, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // Through a go-between that does not hold the store: the web view keeps its message handler for good
         content.add(DashMessageRelay(self), name: DashWebStore.channel)
+        content.add(DashHaptics(), name: DashHaptics.channel)
         configuration.userContentController = content
 
         // The size of the screen from the start: the page is laid out before it is shown
@@ -271,6 +273,71 @@ final class DashWebStore: NSObject, ObservableObject {
             return
         }
         onMessage?(type)
+    }
+}
+
+/// Chatto Dash's buzzes, asked for by the page by name (apps/web/lib/dash/haptics.ts): the moments its sounds are
+/// made for, felt as well. Used by a room's race and by practice alike. iOS's own haptics switch still decides
+@MainActor
+final class DashHaptics: NSObject, WKScriptMessageHandler {
+    static let channel = "enchattoHaptic"
+
+    private let light = UIImpactFeedbackGenerator(style: .light)
+    private let medium = UIImpactFeedbackGenerator(style: .medium)
+    private let heavy = UIImpactFeedbackGenerator(style: .heavy)
+    private let rigid = UIImpactFeedbackGenerator(style: .rigid)
+    private let soft = UIImpactFeedbackGenerator(style: .soft)
+    private let notice = UINotificationFeedbackGenerator()
+    /// When each was last felt: several steps of the physics in one frame can say the same thing twice
+    private var last: [String: CFTimeInterval] = [:]
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // A room's page is kept loaded off screen, its race put away: that is not felt
+        guard let kind = message.body as? String, message.webView?.window != nil else { return }
+        let now = CACurrentMediaTime()
+        if let at = last[kind], now - at < 0.08 { return }
+        last[kind] = now
+        play(kind)
+    }
+
+    private func play(_ kind: String) {
+        switch kind {
+        case "count":
+            rigid.impactOccurred(intensity: 0.55)
+            // The engine wakes slowly: ready for GO and the first jump
+            [heavy, light, medium, soft, rigid].forEach { $0.prepare() }
+            notice.prepare()
+        case "go":
+            heavy.impactOccurred()
+        case "jump":
+            light.impactOccurred(intensity: 0.8)
+            soft.prepare()
+        case "dive":
+            medium.impactOccurred(intensity: 0.85)
+            soft.prepare()
+        case "land":
+            soft.impactOccurred(intensity: 0.6)
+            light.prepare()
+        case "bounce":
+            rigid.impactOccurred()
+            later(0.09) { [medium] in medium.impactOccurred(intensity: 0.7) }
+        case "hit":
+            heavy.impactOccurred()
+            later(0.07) { [rigid] in rigid.impactOccurred(intensity: 0.6) }
+        case "fall":
+            notice.notificationOccurred(.warning)
+        case "checkpoint":
+            notice.notificationOccurred(.success)
+        case "finish":
+            notice.notificationOccurred(.success)
+            later(0.28) { [heavy] in heavy.impactOccurred() }
+        default:
+            break
+        }
+    }
+
+    private func later(_ seconds: Double, _ work: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 }
 
