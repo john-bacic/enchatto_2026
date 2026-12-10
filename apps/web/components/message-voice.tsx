@@ -2,44 +2,21 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n";
+import {
+  PLAYBACK_SPEEDS,
+  bindPlaybackRate,
+  getPlaybackSpeed,
+  setPlaybackSpeed,
+  subscribePlaybackSpeed,
+} from "@/lib/playback-speed";
 
 const PLAYED_KEY = "enchatto_playedVoice";
 const PLAYED_LIMIT = 300;
-const SPEED_KEY = "enchatto_voiceSpeed";
-/** Slow speeds are for language learners catching every word */
-const SPEEDS = [0.5, 0.75, 1, 1.5, 2];
 const BARS = 48;
 
 /** Only one voice message plays at a time */
 let activeAudio: HTMLAudioElement | null = null;
-
-/** One playback speed for every voice message, remembered across visits */
-let sharedSpeed = 1;
-if (typeof window !== "undefined") {
-  try {
-    const saved = Number(localStorage.getItem(SPEED_KEY));
-    if (SPEEDS.includes(saved)) sharedSpeed = saved;
-  } catch {
-    // storage blocked
-  }
-}
-const speedListeners = new Set<() => void>();
-
-function subscribeSpeed(listener: () => void) {
-  speedListeners.add(listener);
-  return () => speedListeners.delete(listener);
-}
-
-function setSharedSpeed(speed: number) {
-  sharedSpeed = speed;
-  try {
-    localStorage.setItem(SPEED_KEY, String(speed));
-  } catch {
-    // storage blocked
-  }
-  if (activeAudio) activeAudio.playbackRate = speed;
-  speedListeners.forEach((l) => l());
-}
+let unbindActiveRate: (() => void) | null = null;
 
 function readPlayed(): string[] {
   try {
@@ -95,7 +72,7 @@ export function VoiceMessage({ messageId, src, durationMs = 0, waveform, trackUn
   const rafRef = useRef<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
-  const speed = useSyncExternalStore(subscribeSpeed, () => sharedSpeed, () => 1);
+  const speed = useSyncExternalStore(subscribePlaybackSpeed, getPlaybackSpeed, () => 1);
   const [unplayed, setUnplayed] = useState(false);
 
   const bars = useMemo(
@@ -156,9 +133,9 @@ export function VoiceMessage({ messageId, src, durationMs = 0, waveform, trackUn
     if (!src) return;
     const audio = ensureAudio();
     if (activeAudio && activeAudio !== audio) activeAudio.pause();
+    unbindActiveRate?.();
     activeAudio = audio;
-    audio.preservesPitch = true;
-    audio.playbackRate = sharedSpeed;
+    unbindActiveRate = bindPlaybackRate(audio);
     if (fromFraction != null) {
       const seek = () => {
         audio.currentTime = fromFraction * durationOf(audio);
@@ -231,11 +208,11 @@ export function VoiceMessage({ messageId, src, durationMs = 0, waveform, trackUn
             <select
               className="ec-vm-speed"
               value={speed}
-              onChange={(e) => setSharedSpeed(Number(e.target.value))}
+              onChange={(e) => setPlaybackSpeed(Number(e.target.value))}
               onPointerDown={(e) => e.stopPropagation()}
               aria-label={t("Playback speed", lang)}
             >
-              {SPEEDS.map((s) => (
+              {PLAYBACK_SPEEDS.map((s) => (
                 <option key={s} value={s}>
                   {s}×
                 </option>

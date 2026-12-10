@@ -2533,16 +2533,19 @@ markup
        <p>いいゲームだったね！</p>
        <p class="ec-romaji">ii geemu datta ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Good game!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -6377,16 +6380,19 @@ markup
        <p>みなさん、こんにちは！</p>
        <p class="ec-romaji">minasan, konnichiwa!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Hello everyone!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
       <div class="ec-reacts">
@@ -6426,16 +6432,19 @@ markup
        <p>はじめまして</p>
        <p class="ec-romaji">hajimemashite</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice to meet you</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -6844,16 +6853,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -6869,16 +6881,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -6897,16 +6912,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -6922,16 +6940,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -6950,16 +6971,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -6975,16 +6999,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -7003,16 +7030,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -7028,16 +7058,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -7056,16 +7089,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -7081,16 +7117,19 @@ markup
        <p>いいね！</p>
        <p class="ec-romaji">ii ne!</p>
        <div class="ec-tr">
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">EN</span>
          <span class="ec-tr-text">Nice!</span>
-         <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="読み上げる" aria-label="読み上げる" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="再生速度 1×" title="再生速度">1×</button>
+         </div>
+        </div>
        </div>
        <div class="ec-marquee" aria-hidden="true"></div>
       </div>
@@ -7283,16 +7322,19 @@ markup
        <p>Hello everyone!</p>
        <div class="ec-tr">
         <p class="ec-romaji" style="margin:0 0 2px">minasan, konnichiwa!</p>
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">JA</span>
          <span class="ec-tr-text">みなさん、こんにちは！</span>
-         <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="Playback speed 1×" title="Playback speed">1×</button>
+         </div>
+        </div>
        </div>
       </div>
       <div class="ec-reacts">
@@ -7338,16 +7380,19 @@ markup
        <p>Nice to meet you</p>
        <div class="ec-tr">
         <p class="ec-romaji" style="margin:0 0 2px">hajimemashite</p>
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">JA</span>
          <span class="ec-tr-text">はじめまして</span>
-         <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="Playback speed 1×" title="Playback speed">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>
@@ -7688,16 +7733,19 @@ markup
        <p>Hello everyone!</p>
        <div class="ec-tr">
         <p class="ec-romaji" style="margin:0 0 2px">minasan, konnichiwa!</p>
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">JA</span>
          <span class="ec-tr-text">みなさん、こんにちは！</span>
-         <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="Playback speed 1×" title="Playback speed">1×</button>
+         </div>
+        </div>
        </div>
       </div>
       <div class="ec-reacts">
@@ -7740,16 +7788,19 @@ markup
        <p>Nice to meet you</p>
        <div class="ec-tr">
         <p class="ec-romaji" style="margin:0 0 2px">hajimemashite</p>
-        <p class="ec-tr-line">
+        <div class="ec-tr-line">
          <span class="ec-tr-tag">JA</span>
          <span class="ec-tr-text">はじめまして</span>
-         <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-           <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
-           <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
-          </svg>
-         </button>
-        </p>
+         <div class="ec-speak-col">
+          <button type="button" class="ec-speak" title="Say it aloud" aria-label="Say it aloud" aria-pressed="false">
+           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M3 7.5v5h3.2L11 16V4L6.2 7.5H3z"></path>
+            <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.2 7.2c.9.9.9 2.7 0 3.6"></path>
+           </svg>
+          </button>
+          <button type="button" class="ec-speak-speed" aria-label="Playback speed 1×" title="Playback speed">1×</button>
+         </div>
+        </div>
        </div>
       </div>
      </div>

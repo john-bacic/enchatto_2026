@@ -23,6 +23,7 @@ struct HostMessageRow: View {
     @AppStorage(ChatTextSize.storageKey) private var textSize: ChatTextSize = .small
     @State private var textOpen = false
     @ObservedObject private var speaker = BubbleSpeaker.shared
+    @ObservedObject private var playback = VoicePlayback.shared
 
     var onImageTap: ((String) -> Void)?
     /// Retry and Delete under a bubble the server refused; shown only where both are given
@@ -291,21 +292,49 @@ struct HostMessageRow: View {
                 .foregroundStyle(textColor)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
-            // Hear the *other* language (EN reader → JA, JA reader → EN), as in the offline room
-            Button {
-                Haptics.tap()
-                speaker.say(text, in: speakLang, for: message.id)
-            } label: {
-                Image(systemName: speaker.speaking == message.id ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 12, weight: .black))
-                    .foregroundStyle(EC.ink)
-                    .frame(width: 28, height: 28)
-                    .background(Circle().fill(speaker.speaking == message.id ? EC.yellow : Color.white))
-                    .overlay(Circle().strokeBorder(EC.ink, lineWidth: 2))
+            // Hear the *other* language (EN reader → JA, JA reader → EN), as in the offline room.
+            // Same speeds as voice messages (VoicePlayback), stacked under a voice-message-sized play hit target.
+            VStack(spacing: 4) {
+                Button {
+                    Haptics.tap()
+                    speaker.say(text, in: speakLang, for: message.id)
+                } label: {
+                    Image(systemName: speaker.speaking == message.id ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
+                        .font(.system(size: 14, weight: .black))
+                        .foregroundStyle(EC.ink)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(speaker.speaking == message.id ? EC.yellow : Color.white))
+                        .overlay(Circle().strokeBorder(EC.ink, lineWidth: 2.5))
+                        .shadow(color: EC.ink.opacity(0.2), radius: 0, y: 2)
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(L.t("Say it aloud", preferredLanguage))
+
+                Menu {
+                    Picker(L.t("Playback speed", preferredLanguage), selection: Binding(
+                        get: { playback.speed },
+                        set: { playback.setSpeed($0) }
+                    )) {
+                        ForEach(VoicePlayback.speeds, id: \.self) { s in
+                            Text(Self.speakSpeedLabel(s)).tag(s)
+                        }
+                    }
+                } label: {
+                    Text(Self.speakSpeedLabel(playback.speed))
+                        .font(.round(10, .black))
+                        .foregroundStyle(EC.ink)
+                        .frame(minWidth: 38, minHeight: 22)
+                        .padding(.horizontal, 4)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(Color.white))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(EC.ink, lineWidth: 2))
+                }
+                .accessibilityLabel(L.t("Playback speed", preferredLanguage))
             }
-            .buttonStyle(.pressable)
-            .accessibilityLabel(L.t("Say it aloud", preferredLanguage))
         }
+    }
+
+    private static func speakSpeedLabel(_ speed: Float) -> String {
+        speed == speed.rounded() ? "\(Int(speed))×" : "\(speed)×"
     }
 
     @ViewBuilder
@@ -863,13 +892,17 @@ private struct VoiceMessagePlayer: View {
     }
 }
 
-/// Reads the other-language line in a chat bubble with the phone's voices (same idea as the offline room).
+/// Reads the other-language line via ElevenLabs (same `/api/tts` as the web). Falls back to on-device speech offline.
 @MainActor
-final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = BubbleSpeaker()
 
     @Published private(set) var speaking: String?
     private let synthesizer = AVSpeechSynthesizer()
+    private var player: AVAudioPlayer?
+    private var fetchTask: Task<Void, Never>?
+    /// In-memory mp3s keyed by lang+text so a second tap does not re-bill ElevenLabs
+    private var cache: [String: Data] = [:]
 
     private override init() {
         super.init()
@@ -880,30 +913,102 @@ final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         let again = speaking == id
         stop()
         guard !again else { return }
+        speaking = id
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { speaking = nil; return }
+
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: lang == "ja" ? "ja-JP" : "en-US")
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
-        speaking = id
-        synthesizer.speak(utterance)
+
+        let key = "\(lang):\(trimmed)"
+        if let data = cache[key] {
+            playEleven(data, text: trimmed, lang: lang, for: id)
+            return
+        }
+
+        fetchTask = Task { [weak self] in
+            guard let self else { return }
+            if let data = await Self.fetchElevenLabs(text: trimmed, lang: lang) {
+                guard !Task.isCancelled, self.speaking == id else { return }
+                self.cache[key] = data
+                self.playEleven(data, text: trimmed, lang: lang, for: id)
+            } else {
+                guard !Task.isCancelled, self.speaking == id else { return }
+                self.speakOnDevice(trimmed, lang: lang, for: id)
+            }
+        }
     }
 
     func stop() {
+        fetchTask?.cancel()
+        fetchTask = nil
+        player?.stop()
+        player = nil
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         speaking = nil
     }
 
+    private func playEleven(_ data: Data, text: String, lang: String, for id: String) {
+        do {
+            let player = try AVAudioPlayer(data: data)
+            player.delegate = self
+            player.enableRate = true
+            player.rate = VoicePlayback.shared.speed
+            self.player = player
+            player.play()
+        } catch {
+            speakOnDevice(text, lang: lang, for: id)
+        }
+    }
+
+    private func speakOnDevice(_ text: String, lang: String, for id: String) {
+        guard !text.isEmpty else { speaking = nil; return }
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: lang == "ja" ? "ja-JP" : "en-US")
+        let speed = Double(VoicePlayback.shared.speed)
+        let base = Double(AVSpeechUtteranceDefaultSpeechRate) * 0.92
+        let minR = Double(AVSpeechUtteranceMinimumSpeechRate)
+        let maxR = Double(AVSpeechUtteranceMaximumSpeechRate)
+        utterance.rate = Float(min(maxR, max(minR, base * speed)))
+        speaking = id
+        synthesizer.speak(utterance)
+    }
+
+    private static func fetchElevenLabs(text: String, lang: String) async -> Data? {
+        guard let url = URL(string: AppConfig.webAppURL + "/api/tts") else { return nil }
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.timeoutInterval = 20
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text, "lang": lang])
+        do {
+            let (data, response) = try await URLSession.shared.data(for: req)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200, !data.isEmpty else { return nil }
+            return data
+        } catch {
+            return nil
+        }
+    }
+
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.ended() }
+        Task { @MainActor in self.endedSpeech() }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.ended() }
+        Task { @MainActor in self.endedSpeech() }
     }
 
-    private func ended() {
-        if !synthesizer.isSpeaking { speaking = nil }
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            if self.player === player {
+                self.player = nil
+                self.speaking = nil
+            }
+        }
+    }
+
+    private func endedSpeech() {
+        if !synthesizer.isSpeaking, player == nil { speaking = nil }
     }
 }
 

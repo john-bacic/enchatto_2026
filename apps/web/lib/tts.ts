@@ -1,9 +1,14 @@
 /** Client helper: speak the other language in a chat bubble (ElevenLabs, browser fallback). */
 
+import { bindPlaybackRate, getPlaybackSpeed } from "@/lib/playback-speed";
+
 type Lang = "en" | "ja";
 
+/** Bump when voices/settings change so old robotic clips are not replayed from memory */
+const CACHE_VERSION = "v2-jessica-kyoko";
 const cache = new Map<string, string>();
 let active: HTMLAudioElement | null = null;
+let unbindRate: (() => void) | null = null;
 let activeKey: string | null = null;
 const listeners = new Set<() => void>();
 
@@ -23,6 +28,8 @@ export function activeTtsKey() {
 }
 
 function stopActive() {
+  unbindRate?.();
+  unbindRate = null;
   if (active) {
     active.pause();
     active.src = "";
@@ -36,7 +43,7 @@ function stopActive() {
 }
 
 function cacheKey(text: string, lang: Lang) {
-  return `${lang}:${text}`;
+  return `${CACHE_VERSION}:${lang}:${text}`;
 }
 
 /** Browser voices are worse than ElevenLabs, especially Japanese, but keep the button useful offline / without a key */
@@ -47,7 +54,8 @@ function speakBrowser(text: string, lang: Lang, key: string) {
   stopActive();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = lang === "ja" ? "ja-JP" : "en-US";
-  utter.rate = 0.95;
+  // SpeechSynthesis rate 1 ≈ normal; map the shared speed straight across
+  utter.rate = getPlaybackSpeed();
   const voices = window.speechSynthesis.getVoices();
   const match = voices.find((v) => v.lang.toLowerCase().startsWith(lang === "ja" ? "ja" : "en"));
   if (match) utter.voice = match;
@@ -90,6 +98,7 @@ async function fetchAudio(text: string, lang: Lang): Promise<string> {
 /**
  * Speak `text` in `lang`. A second tap on the same line stops it.
  * Prefers ElevenLabs via `/api/tts`; falls back to the browser voice if that fails.
+ * Uses the shared playback speed (same control as voice messages).
  */
 export async function speakOtherLanguage(text: string, lang: Lang): Promise<"playing" | "stopped"> {
   const trimmed = text.trim();
@@ -112,8 +121,11 @@ export async function speakOtherLanguage(text: string, lang: Lang): Promise<"pla
 
     const audio = new Audio(url);
     active = audio;
+    unbindRate = bindPlaybackRate(audio);
     audio.onended = () => {
       if (active === audio) {
+        unbindRate?.();
+        unbindRate = null;
         active = null;
         activeKey = null;
         notify();
@@ -121,6 +133,8 @@ export async function speakOtherLanguage(text: string, lang: Lang): Promise<"pla
     };
     audio.onerror = () => {
       if (active === audio) {
+        unbindRate?.();
+        unbindRate = null;
         active = null;
         activeKey = null;
         notify();

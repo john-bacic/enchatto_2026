@@ -571,14 +571,14 @@ describe("a change a bubble shows draws that bubble again", () => {
     await page.answer("messages:getRoomMessages", (now) =>
       changed(now, "letsgo", { status: "processed", processing: { translatedText: "Let's go", romaji: "ikimashou" }, processedAt: NOW })
     );
-    expect(letsgo().textContent).toBe("行きましょうikimashouENLet's goGOTIT!");
+    expect(letsgo().textContent).toBe("行きましょうikimashouENLet's go1×GOTIT!");
     expect(one(letsgo().byClass("ec-bubble")).hasClass("pending")).toBe(false);
     expect(letsgo().byClass("ec-mascot").length).toBe(0);
     expect(drawnAgain()).toMatchObject({ list: 1, bubbles: ["letsgo"] });
 
     // The stamp goes three seconds later, by the bubble's own timer
     await page.wait(3);
-    expect(letsgo().textContent).toBe("行きましょうikimashouENLet's go");
+    expect(letsgo().textContent).toBe("行きましょうikimashouENLet's go1×");
     expect(drawnAgain()).toMatchObject({ list: 0, bubbles: ["letsgo"] });
   });
 
@@ -596,7 +596,7 @@ describe("a change a bubble shows draws that bubble again", () => {
     await page.answer("messages:getRoomMessages", (now) =>
       changed(now, "hello", { text: "Hello again!", processing: { translatedText: "また、こんにちは！", romaji: "mata, konnichiwa!" } })
     );
-    expect(one(bubble(page, "hello").byClass("ec-bubble")).textContent).toBe("また、こんにちは！mata, konnichiwa!ENHello again!");
+    expect(one(bubble(page, "hello").byClass("ec-bubble")).textContent).toBe("また、こんにちは！mata, konnichiwa!ENHello again!1×");
     expect(one(bubble(page, "welcome").byClass("ec-reply")).textContent).toBe("Sam: Hello again!");
     expect(drawnAgain()).toMatchObject({ list: 1, bubbles: ["hello", "welcome"] });
   });
@@ -616,7 +616,7 @@ describe("a change a bubble shows draws that bubble again", () => {
     const page = await open(talking());
     await page.answer("messages:getRoomMessages", (now) => [...now, said("fine", MIKA, 0, "元気です", "I'm fine", "genki desu")]);
     expect(page.body.byClass("ec-msg").length).toBe(BUBBLES.length + 1);
-    expect(one(bubble(page, "fine").byClass("ec-bubble")).textContent).toBe("元気ですgenki desuENI'm fine");
+    expect(one(bubble(page, "fine").byClass("ec-bubble")).textContent).toBe("元気ですgenki desuENI'm fine1×");
     expect(drawnAgain()).toMatchObject({ list: 1, bubbles: ["fine"] });
   });
 
@@ -665,10 +665,10 @@ describe("a change a bubble shows draws that bubble again", () => {
   test("the reader's language changes: every bubble is drawn in it", async () => {
     const page = await open(talking());
     const hello = () => one(bubble(page, "hello").byClass("ec-bubble")).textContent;
-    expect(hello()).toBe("みなさん、こんにちは！minasan, konnichiwa!ENHello everyone!");
+    expect(hello()).toBe("みなさん、こんにちは！minasan, konnichiwa!ENHello everyone!1×");
     expect(bubble(page, "letsgo").textContent).toBe(`行きましょう${t("translating", "ja")}`);
     await page.answer("rooms:getRoomState", person(YUKI, { preferredLanguage: "en" }));
-    expect(hello()).toBe("Hello everyone!minasan, konnichiwa!JAみなさん、こんにちは！");
+    expect(hello()).toBe("Hello everyone!minasan, konnichiwa!JAみなさん、こんにちは！1×");
     expect(bubble(page, "letsgo").textContent).toBe("行きましょうtranslating");
     expect(drawnAgain()).toMatchObject({ list: 1, bubbles: [...BUBBLES].sort() });
   });
@@ -690,7 +690,7 @@ describe("a change a bubble shows draws that bubble again", () => {
     expect(hello()).toBe("Hello everyone!");
     await page.tap(japanese);
     await page.tap(romaji);
-    expect(hello()).toBe("みなさん、こんにちは！minasan, konnichiwa!ENHello everyone!");
+    expect(hello()).toBe("みなさん、こんにちは！minasan, konnichiwa!ENHello everyone!1×");
   });
 
   test("a picture finishes loading: its bubble shows it, and the list scrolls to its end", async () => {

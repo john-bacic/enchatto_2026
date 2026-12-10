@@ -375,7 +375,7 @@ export const MessageItem = memo(function MessageItem({
                         </p>
                       )}
                       {hasSecondary && secondary && (
-                        <p className="ec-tr-line">
+                        <div className="ec-tr-line">
                           <span className="ec-tr-tag">{preferredLanguage === "ja" ? "EN" : "JA"}</span>
                           <span className="ec-tr-text">{secondary}</span>
                           <SpeakButton
@@ -383,7 +383,7 @@ export const MessageItem = memo(function MessageItem({
                             speakLang={preferredLanguage === "ja" ? "en" : "ja"}
                             lang={lang}
                           />
-                        </p>
+                        </div>
                       )}
                     </div>
                   );

@@ -966,27 +966,52 @@
   gap: 6px;
 }
 .ec-tr-text { flex: 1; min-width: 0; }
-.ec-speak {
+.ec-speak-col {
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: -4px -2px -4px 0;
+}
+.ec-speak {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: -4px -2px -4px 0;
-  border: 2px solid var(--ink);
+  /* Same hit size as voice-message play — 28 was too fiddly on phones */
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--ink);
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 2px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   cursor: pointer;
   transition: transform 0.12s ease, background 0.12s ease;
 }
 .ec-speak:hover { transform: translateY(-1px); }
-.ec-speak:active { transform: translateY(1px); box-shadow: none; }
+.ec-speak:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .ec-speak.on { background: var(--yellow); }
 .ec-speak.busy { opacity: 0.55; }
 .ec-speak.fail { background: var(--red); color: #fff; }
-.ec-msg.own .ec-speak {
+.ec-speak-speed {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 24px;
+  padding: 2px 5px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 0 var(--ink);
+}
+.ec-speak-speed:active { transform: translateY(1px); box-shadow: none; }
+.ec-msg.own .ec-speak,
+.ec-msg.own .ec-speak-speed {
   background: rgba(255, 255, 255, 0.92);
 }
 .ec-msg.own .ec-speak.on { background: var(--yellow); }
