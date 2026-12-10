@@ -1,18 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { DEFAULT_TTS_VOICE, isAllowedVoiceId, type TtsLang } from "@/lib/tts-voices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Highest-quality ElevenLabs model; best EN/JA accuracy of their TTS lineup */
 const MODEL_ID = "eleven_v4";
-/**
- * Conversational voices (Infinity / library IDs that work on this key).
- * Jessica reads casual English more naturally than George; Kyoko is warm JP rather than stiff narration.
- * Override with ELEVENLABS_VOICE_EN / ELEVENLABS_VOICE_JA.
- */
-const VOICE_EN = process.env.ELEVENLABS_VOICE_EN ?? "cgSgspJ2msm6clMCkdW9"; // Jessica
-const VOICE_JA = process.env.ELEVENLABS_VOICE_JA ?? "4lOQ7A2l7HPuG7UIHiKA"; // Kyoko
-/** Fallback Infinity voice if a library voice is blocked on the plan */
+/** Fallback Infinity voice if a chosen library voice is blocked on the plan */
 const VOICE_FALLBACK = "JBFqnCBsd6RMkjVDRZzb"; // George
 const MAX_CHARS = 800;
 
@@ -40,7 +34,7 @@ function throttled(key: string) {
   return row.n > MAX_PER_WINDOW;
 }
 
-type Body = { text?: unknown; lang?: unknown };
+type Body = { text?: unknown; lang?: unknown; voiceId?: unknown };
 
 async function synthesize(apiKey: string, voiceId: string, payload: Record<string, unknown>) {
   return fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
@@ -72,13 +66,16 @@ export async function POST(req: NextRequest) {
   }
 
   const text = typeof body.text === "string" ? body.text.trim() : "";
-  const lang = body.lang === "ja" ? "ja" : "en";
+  const lang: TtsLang = body.lang === "ja" ? "ja" : "en";
   if (!text) return NextResponse.json({ error: "Missing text" }, { status: 400 });
   if (text.length > MAX_CHARS) {
     return NextResponse.json({ error: `Text too long (max ${MAX_CHARS})` }, { status: 400 });
   }
 
-  const preferred = lang === "ja" ? VOICE_JA : VOICE_EN;
+  const requested = typeof body.voiceId === "string" ? body.voiceId : "";
+  const preferred =
+    requested && isAllowedVoiceId(requested, lang) ? requested : DEFAULT_TTS_VOICE[lang];
+
   const payload: Record<string, unknown> = {
     text,
     model_id: MODEL_ID,

@@ -29,6 +29,9 @@ struct HostConversationView: View {
     @AppStorage("enchatto_showEnglish") var showEnglish = true
     @AppStorage("enchatto_showJapanese") var showJapanese = true
     @AppStorage("enchatto_showRomaji") var showRomaji = true
+    /// ElevenLabs voice for "say it aloud" (same IDs as the web picker)
+    @AppStorage("enchatto_ttsVoice_en") var ttsVoiceEn = TtsVoices.defaultId(for: "en")
+    @AppStorage("enchatto_ttsVoice_ja") var ttsVoiceJa = TtsVoices.defaultId(for: "ja")
     @AppStorage(ChatTextSize.storageKey) var chatTextSize: ChatTextSize = .small
     /// The things to say over the message box (SuggestionStrip), and whether each has the other language under her
     /// own. Unset, `suggestUnder` goes by her language

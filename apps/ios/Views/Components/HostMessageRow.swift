@@ -892,6 +892,48 @@ private struct VoiceMessagePlayer: View {
     }
 }
 
+/// Curated ElevenLabs voices for "say it aloud" — keep IDs in sync with `apps/web/lib/tts-voices.ts`
+enum TtsVoices {
+    struct Voice: Hashable {
+        let id: String
+        let name: String
+        let vibe: String
+        let lang: String
+    }
+
+    static let all: [Voice] = [
+        .init(id: "cgSgspJ2msm6clMCkdW9", name: "Jessica", vibe: "Warm, conversational", lang: "en"),
+        .init(id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", vibe: "Soft, clear", lang: "en"),
+        .init(id: "nPczCjzI2devNBz1zQrb", name: "Brian", vibe: "Deep, calm", lang: "en"),
+        .init(id: "XrExE9yKIg1WjnnlVkGX", name: "Matilda", vibe: "Bright, friendly", lang: "en"),
+        .init(id: "JBFqnCBsd6RMkjVDRZzb", name: "George", vibe: "Warm narrator", lang: "en"),
+        .init(id: "4lOQ7A2l7HPuG7UIHiKA", name: "Kyoko", vibe: "Warm, natural", lang: "ja"),
+        .init(id: "j210dv0vWm7fCknyQpbA", name: "Hinata", vibe: "Gentle, clear", lang: "ja"),
+        .init(id: "8EkOjt4xTPGMclNlh1pk", name: "Morioki", vibe: "Calm male", lang: "ja"),
+        .init(id: "3JDquces8E8bkmvbh6Bc", name: "Otani", vibe: "Steady narrator", lang: "ja"),
+        .init(id: "EGPLqH9Wz2tNLu58EJVR", name: "Sakura", vibe: "Soft narration", lang: "ja"),
+    ]
+
+    static func all(for lang: String) -> [Voice] { all.filter { $0.lang == lang } }
+
+    static func defaultId(for lang: String) -> String {
+        lang == "ja" ? "4lOQ7A2l7HPuG7UIHiKA" : "cgSgspJ2msm6clMCkdW9"
+    }
+
+    static func name(for id: String, lang: String) -> String {
+        all.first(where: { $0.id == id })?.name
+            ?? all(for: lang).first?.name
+            ?? (lang == "ja" ? "Kyoko" : "Jessica")
+    }
+
+    static func selectedId(for lang: String) -> String {
+        let key = lang == "ja" ? "enchatto_ttsVoice_ja" : "enchatto_ttsVoice_en"
+        let saved = UserDefaults.standard.string(forKey: key) ?? ""
+        if all.contains(where: { $0.id == saved && $0.lang == lang }) { return saved }
+        return defaultId(for: lang)
+    }
+}
+
 /// Reads the other-language line via ElevenLabs (same `/api/tts` as the web). Falls back to on-device speech offline.
 @MainActor
 final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
@@ -901,7 +943,7 @@ final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
     private var fetchTask: Task<Void, Never>?
-    /// In-memory mp3s keyed by lang+text so a second tap does not re-bill ElevenLabs
+    /// In-memory mp3s keyed by lang+voice+text so a second tap / voice swap does not re-bill wrongly
     private var cache: [String: Data] = [:]
 
     private override init() {
@@ -920,7 +962,8 @@ final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
 
-        let key = "\(lang):\(trimmed)"
+        let voiceId = TtsVoices.selectedId(for: lang)
+        let key = "\(lang):\(voiceId):\(trimmed)"
         if let data = cache[key] {
             playEleven(data, text: trimmed, lang: lang, for: id)
             return
@@ -928,7 +971,7 @@ final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
 
         fetchTask = Task { [weak self] in
             guard let self else { return }
-            if let data = await Self.fetchElevenLabs(text: trimmed, lang: lang) {
+            if let data = await Self.fetchElevenLabs(text: trimmed, lang: lang, voiceId: voiceId) {
                 guard !Task.isCancelled, self.speaking == id else { return }
                 self.cache[key] = data
                 self.playEleven(data, text: trimmed, lang: lang, for: id)
@@ -974,13 +1017,17 @@ final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         synthesizer.speak(utterance)
     }
 
-    private static func fetchElevenLabs(text: String, lang: String) async -> Data? {
+    private static func fetchElevenLabs(text: String, lang: String, voiceId: String) async -> Data? {
         guard let url = URL(string: AppConfig.webAppURL + "/api/tts") else { return nil }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.timeoutInterval = 20
-        req.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text, "lang": lang])
+        req.httpBody = try? JSONSerialization.data(withJSONObject: [
+            "text": text,
+            "lang": lang,
+            "voiceId": voiceId,
+        ])
         do {
             let (data, response) = try await URLSession.shared.data(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200, !data.isEmpty else { return nil }

@@ -1,11 +1,10 @@
 /** Client helper: speak the other language in a chat bubble (ElevenLabs, browser fallback). */
 
 import { bindPlaybackRate, getPlaybackSpeed } from "@/lib/playback-speed";
+import { getTtsVoiceId, type TtsLang } from "@/lib/tts-voices";
 
-type Lang = "en" | "ja";
+type Lang = TtsLang;
 
-/** Bump when voices/settings change so old robotic clips are not replayed from memory */
-const CACHE_VERSION = "v2-jessica-kyoko";
 const cache = new Map<string, string>();
 let active: HTMLAudioElement | null = null;
 let unbindRate: (() => void) | null = null;
@@ -42,8 +41,8 @@ function stopActive() {
   notify();
 }
 
-function cacheKey(text: string, lang: Lang) {
-  return `${CACHE_VERSION}:${lang}:${text}`;
+function cacheKey(text: string, lang: Lang, voiceId: string) {
+  return `${lang}:${voiceId}:${text}`;
 }
 
 /** Browser voices are worse than ElevenLabs, especially Japanese, but keep the button useful offline / without a key */
@@ -54,7 +53,6 @@ function speakBrowser(text: string, lang: Lang, key: string) {
   stopActive();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = lang === "ja" ? "ja-JP" : "en-US";
-  // SpeechSynthesis rate 1 ≈ normal; map the shared speed straight across
   utter.rate = getPlaybackSpeed();
   const voices = window.speechSynthesis.getVoices();
   const match = voices.find((v) => v.lang.toLowerCase().startsWith(lang === "ja" ? "ja" : "en"));
@@ -76,15 +74,15 @@ function speakBrowser(text: string, lang: Lang, key: string) {
   window.speechSynthesis.speak(utter);
 }
 
-async function fetchAudio(text: string, lang: Lang): Promise<string> {
-  const key = cacheKey(text, lang);
+async function fetchAudio(text: string, lang: Lang, voiceId: string): Promise<string> {
+  const key = cacheKey(text, lang, voiceId);
   const hit = cache.get(key);
   if (hit) return hit;
 
   const res = await fetch("/api/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, lang }),
+    body: JSON.stringify({ text, lang, voiceId }),
   });
   if (!res.ok) {
     throw new Error(`TTS ${res.status}`);
@@ -98,12 +96,13 @@ async function fetchAudio(text: string, lang: Lang): Promise<string> {
 /**
  * Speak `text` in `lang`. A second tap on the same line stops it.
  * Prefers ElevenLabs via `/api/tts`; falls back to the browser voice if that fails.
- * Uses the shared playback speed (same control as voice messages).
+ * Uses the shared playback speed and the voice chosen in display settings.
  */
 export async function speakOtherLanguage(text: string, lang: Lang): Promise<"playing" | "stopped"> {
   const trimmed = text.trim();
   if (!trimmed) return "stopped";
-  const key = cacheKey(trimmed, lang);
+  const voiceId = getTtsVoiceId(lang);
+  const key = cacheKey(trimmed, lang, voiceId);
 
   if (activeKey === key) {
     stopActive();
@@ -115,8 +114,7 @@ export async function speakOtherLanguage(text: string, lang: Lang): Promise<"pla
   notify();
 
   try {
-    const url = await fetchAudio(trimmed, lang);
-    // Another tap may have cancelled while we were fetching
+    const url = await fetchAudio(trimmed, lang, voiceId);
     if (activeKey !== key) return "stopped";
 
     const audio = new Audio(url);
@@ -143,7 +141,6 @@ export async function speakOtherLanguage(text: string, lang: Lang): Promise<"pla
     await audio.play();
     return "playing";
   } catch {
-    // Keep the control useful when the ElevenLabs key is missing TTS permission
     try {
       speakBrowser(trimmed, lang, key);
       return "playing";

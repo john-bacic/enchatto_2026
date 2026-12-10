@@ -10,6 +10,7 @@ import {
   subscribePlaybackSpeed,
 } from "@/lib/playback-speed";
 import { activeTtsKey, speakOtherLanguage, subscribeTts } from "@/lib/tts";
+import { getTtsVoiceId } from "@/lib/tts-voices";
 
 /** Speaker glyph — keeps bubble textContent free of label text (room-live asserts exact copy) */
 function SpeakerIcon({ waving }: { waving?: boolean }) {
@@ -60,10 +61,9 @@ interface SpeakButtonProps {
 
 /** Hear the other language in a translated bubble (EN reader → JA audio, JA reader → EN audio). */
 export function SpeakButton({ text, speakLang, lang }: SpeakButtonProps) {
-  const key = `${speakLang}:${text.trim()}`;
   const playing = useSyncExternalStore(
     subscribeTts,
-    () => activeTtsKey() === key,
+    () => activeTtsKey() === `${speakLang}:${getTtsVoiceId(speakLang)}:${text.trim()}`,
     () => false
   );
   const speed = useSyncExternalStore(subscribePlaybackSpeed, getPlaybackSpeed, () => 1);

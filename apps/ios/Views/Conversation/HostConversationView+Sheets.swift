@@ -47,6 +47,23 @@ extension HostConversationView {
                         }
                     }
 
+                    Text(L.t("Voice for reading aloud", hostLanguage))
+                        .font(.round(11, .black))
+                        .foregroundStyle(EC.inkSoft)
+                        .padding(.horizontal, 14)
+                        .padding(.top, 8)
+
+                    ttsVoicePicker(
+                        title: L.t("English voice", hostLanguage),
+                        lang: "en",
+                        selection: $ttsVoiceEn
+                    )
+                    ttsVoicePicker(
+                        title: L.t("Japanese voice", hostLanguage),
+                        lang: "ja",
+                        selection: $ttsVoiceJa
+                    )
+
                     DashedRule()
                         .padding(.vertical, 6)
                         .padding(.horizontal, 12)
@@ -64,7 +81,7 @@ extension HostConversationView {
                     .buttonStyle(.pressable)
                 }
                 .padding(.vertical, 10)
-                .frame(width: 230)
+                .frame(width: 268)
                 .ecCard(radius: 20, border: 3, shadow: 6)
                 .offset(x: 12, y: 62)
                 .onChange(of: showEnglish) { on in
@@ -113,6 +130,42 @@ extension HostConversationView {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
+    }
+
+    private func ttsVoicePicker(title: String, lang: String, selection: Binding<String>) -> some View {
+        HStack(spacing: 8) {
+            LangBadge(lang: lang, size: 22)
+            Text(title)
+                .font(.round(14, .black))
+                .foregroundStyle(EC.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Menu {
+                Picker(title, selection: selection) {
+                    ForEach(TtsVoices.all(for: lang), id: \.id) { voice in
+                        Text("\(L.t(voice.name, hostLanguage)) — \(L.t(voice.vibe, hostLanguage))")
+                            .tag(voice.id)
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(L.t(TtsVoices.name(for: selection.wrappedValue, lang: lang), hostLanguage))
+                        .font(.round(13, .black))
+                        .foregroundStyle(EC.ink)
+                        .lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 10, weight: .black))
+                        .foregroundStyle(EC.inkSoft)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
+                .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(EC.ink, lineWidth: 2))
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
     }
 
     private func settingsToggle<Badge: View>(_ title: String, isOn: Binding<Bool>, @ViewBuilder badge: () -> Badge) -> some View {

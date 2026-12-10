@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { useSyncExternalStore } from "react";
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "@/convex/_generated/api";
 import { TodDebugPanel } from "@/components/tod-debug-panel";
@@ -8,6 +9,13 @@ import { AvatarDisc } from "@/components/ui/avatar";
 import { EmojiArt, LangBadge } from "@/components/ui/icon";
 import { CHAT_SIZES, type useDisplayPrefs } from "@/hooks/use-display-prefs";
 import { t } from "@/lib/i18n";
+import {
+  getTtsVoiceId,
+  setTtsVoiceId,
+  subscribeTtsVoices,
+  voicesFor,
+  type TtsLang,
+} from "@/lib/tts-voices";
 
 function ToggleRow({ badge, label, on, toggle }: { badge: ReactNode; label: string; on: boolean; toggle: () => void }) {
   return (
@@ -24,6 +32,35 @@ function ToggleRow({ badge, label, on, toggle }: { badge: ReactNode; label: stri
       />
       <span className={`ec-switch${on ? " on" : ""}`} aria-hidden />
     </label>
+  );
+}
+
+function VoicePickerRow({ voiceLang, lang }: { voiceLang: TtsLang; lang: string }) {
+  const voiceId = useSyncExternalStore(
+    subscribeTtsVoices,
+    () => getTtsVoiceId(voiceLang),
+    () => getTtsVoiceId(voiceLang)
+  );
+  const options = voicesFor(voiceLang);
+  return (
+    <div className="ec-toggle-row" style={{ cursor: "default", alignItems: "flex-start" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 10, paddingTop: 6 }}>
+        <LangBadge lang={voiceLang} />
+        {t(voiceLang === "ja" ? "Japanese voice" : "English voice", lang)}
+      </span>
+      <select
+        className="ec-voice-picker"
+        value={voiceId}
+        aria-label={t(voiceLang === "ja" ? "Japanese voice" : "English voice", lang)}
+        onChange={(e) => setTtsVoiceId(voiceLang, e.target.value)}
+      >
+        {options.map((v) => (
+          <option key={v.id} value={v.id}>
+            {t(v.name, lang)} — {t(v.vibe, lang)}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
@@ -131,6 +168,9 @@ export function DisplaySettingsSheet({
                 toggle={() => toggleSuggestPref("under")}
               />
             )}
+            <p className="ec-voice-heading">{t("Voice for reading aloud", lang)}</p>
+            <VoicePickerRow voiceLang="en" lang={lang} />
+            <VoicePickerRow voiceLang="ja" lang={lang} />
           </div>
           <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
             <button className="ec-btn red sm" style={{ flex: 1 }} onClick={() => { setShowDisplaySettings(false); setShowLeaveConfirm(true); }}>

@@ -8920,6 +8920,33 @@ markup
      <input type="checkbox" style="position:absolute;opacity:0;pointer-events:none"/>
      <span class="ec-switch" aria-hidden="true"></span>
     </label>
+    <p class="ec-voice-heading">読み上げの声</p>
+    <div class="ec-toggle-row" style="cursor:default;align-items:flex-start">
+     <span style="display:flex;align-items:center;gap:10px;padding-top:6px">
+      <span class="ec-lang-badge" style="width:26px;height:26px;font-size:13px">A</span>
+      英語の声
+     </span>
+     <select class="ec-voice-picker" aria-label="英語の声">
+      <option value="cgSgspJ2msm6clMCkdW9" selected="">ジェシカ — あたたかく会話向き</option>
+      <option value="EXAVITQu4vr4xnSDxMaL">サラ — やわらかくはっきり</option>
+      <option value="nPczCjzI2devNBz1zQrb">ブライアン — 低めの落ち着いた声</option>
+      <option value="XrExE9yKIg1WjnnlVkGX">マチルダ — 明るく親しみやすい</option>
+      <option value="JBFqnCBsd6RMkjVDRZzb">ジョージ — あたたかいナレーション</option>
+     </select>
+    </div>
+    <div class="ec-toggle-row" style="cursor:default;align-items:flex-start">
+     <span style="display:flex;align-items:center;gap:10px;padding-top:6px">
+      <span class="ec-lang-badge" style="width:26px;height:26px;font-size:13px">あ</span>
+      日本語の声
+     </span>
+     <select class="ec-voice-picker" aria-label="日本語の声">
+      <option value="4lOQ7A2l7HPuG7UIHiKA" selected="">キョウコ — あたたかく自然</option>
+      <option value="j210dv0vWm7fCknyQpbA">ヒナタ — やさしくはっきり</option>
+      <option value="8EkOjt4xTPGMclNlh1pk">モリオキ — 落ち着いた男性</option>
+      <option value="3JDquces8E8bkmvbh6Bc">オオタニ — 安定したナレーション</option>
+      <option value="EGPLqH9Wz2tNLu58EJVR">サクラ — やわらかいナレーション</option>
+     </select>
+    </div>
    </div>
    <div style="display:flex;gap:10px;margin-top:16px">
     <button class="ec-btn red sm" style="flex:1">ルームを退出</button>
@@ -9132,6 +9159,33 @@ markup
      <input type="checkbox" style="position:absolute;opacity:0;pointer-events:none"/>
      <span class="ec-switch" aria-hidden="true"></span>
     </label>
+    <p class="ec-voice-heading">Voice for reading aloud</p>
+    <div class="ec-toggle-row" style="cursor:default;align-items:flex-start">
+     <span style="display:flex;align-items:center;gap:10px;padding-top:6px">
+      <span class="ec-lang-badge" style="width:26px;height:26px;font-size:13px">A</span>
+      English voice
+     </span>
+     <select class="ec-voice-picker" aria-label="English voice">
+      <option value="cgSgspJ2msm6clMCkdW9" selected="">Jessica — Warm, conversational</option>
+      <option value="EXAVITQu4vr4xnSDxMaL">Sarah — Soft, clear</option>
+      <option value="nPczCjzI2devNBz1zQrb">Brian — Deep, calm</option>
+      <option value="XrExE9yKIg1WjnnlVkGX">Matilda — Bright, friendly</option>
+      <option value="JBFqnCBsd6RMkjVDRZzb">George — Warm narrator</option>
+     </select>
+    </div>
+    <div class="ec-toggle-row" style="cursor:default;align-items:flex-start">
+     <span style="display:flex;align-items:center;gap:10px;padding-top:6px">
+      <span class="ec-lang-badge" style="width:26px;height:26px;font-size:13px">あ</span>
+      Japanese voice
+     </span>
+     <select class="ec-voice-picker" aria-label="Japanese voice">
+      <option value="4lOQ7A2l7HPuG7UIHiKA" selected="">Kyoko — Warm, natural</option>
+      <option value="j210dv0vWm7fCknyQpbA">Hinata — Gentle, clear</option>
+      <option value="8EkOjt4xTPGMclNlh1pk">Morioki — Calm male</option>
+      <option value="3JDquces8E8bkmvbh6Bc">Otani — Steady narrator</option>
+      <option value="EGPLqH9Wz2tNLu58EJVR">Sakura — Soft narration</option>
+     </select>
+    </div>
    </div>
    <div style="display:flex;gap:10px;margin-top:16px">
     <button class="ec-btn red sm" style="flex:1">Leave room</button>

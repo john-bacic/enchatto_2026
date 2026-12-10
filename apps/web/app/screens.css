@@ -735,6 +735,28 @@
 }
 .ec-size-picker button + button { border-left: 2.5px solid var(--ink); }
 .ec-size-picker button.on { background: var(--yellow); }
+.ec-voice-heading {
+  margin: 14px 4px 0;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.ec-voice-picker {
+  flex: 1;
+  min-width: 0;
+  max-width: 58%;
+  padding: 8px 10px;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+}
 
 /* ─── Message list ───────────────────────────────────────────────────────── */
 .ec-messages {
