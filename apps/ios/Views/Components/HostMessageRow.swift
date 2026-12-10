@@ -22,6 +22,7 @@ struct HostMessageRow: View {
 
     @AppStorage(ChatTextSize.storageKey) private var textSize: ChatTextSize = .small
     @State private var textOpen = false
+    @ObservedObject private var speaker = BubbleSpeaker.shared
 
     var onImageTap: ((String) -> Void)?
     /// Retry and Delete under a bubble the server refused; shown only where both are given
@@ -276,7 +277,7 @@ struct HostMessageRow: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func translationLine(_ text: String, tag: String) -> some View {
+    private func translationLine(_ text: String, tag: String, speakLang: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(tag)
                 .font(.round(10, .black))
@@ -289,6 +290,21 @@ struct HostMessageRow: View {
                 .font(.round(14 * textSize.scale, .bold))
                 .foregroundStyle(textColor)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            // Hear the *other* language (EN reader → JA, JA reader → EN), as in the offline room
+            Button {
+                Haptics.tap()
+                speaker.say(text, in: speakLang, for: message.id)
+            } label: {
+                Image(systemName: speaker.speaking == message.id ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
+                    .font(.system(size: 12, weight: .black))
+                    .foregroundStyle(EC.ink)
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(speaker.speaking == message.id ? EC.yellow : Color.white))
+                    .overlay(Circle().strokeBorder(EC.ink, lineWidth: 2))
+            }
+            .buttonStyle(.pressable)
+            .accessibilityLabel(L.t("Say it aloud", preferredLanguage))
         }
     }
 
@@ -429,7 +445,7 @@ struct HostMessageRow: View {
                                 romajiText(processing.romaji!)
                             }
                             if showEnglish, let en = englishText, !en.isEmpty {
-                                translationLine(en, tag: "EN")
+                                translationLine(en, tag: "EN", speakLang: "en")
                             }
                         } else {
                             // Romaji + Japanese grouped below divider
@@ -437,7 +453,7 @@ struct HostMessageRow: View {
                                 romajiText(processing.romaji!)
                             }
                             if showJapanese, let jp = japaneseText, !jp.isEmpty {
-                                translationLine(jp, tag: "JA")
+                                translationLine(jp, tag: "JA", speakLang: "ja")
                             }
                         }
                     }
@@ -844,6 +860,50 @@ private struct VoiceMessagePlayer: View {
             prev = prev * 0.45 + Double(h % 1000) / 1000 * 0.55
             return 0.2 + prev * 0.8
         }
+    }
+}
+
+/// Reads the other-language line in a chat bubble with the phone's voices (same idea as the offline room).
+@MainActor
+final class BubbleSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+    static let shared = BubbleSpeaker()
+
+    @Published private(set) var speaking: String?
+    private let synthesizer = AVSpeechSynthesizer()
+
+    private override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    func say(_ text: String, in lang: String, for id: String) {
+        let again = speaking == id
+        stop()
+        guard !again else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: lang == "ja" ? "ja-JP" : "en-US")
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
+        speaking = id
+        synthesizer.speak(utterance)
+    }
+
+    func stop() {
+        if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+        speaking = nil
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.ended() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.ended() }
+    }
+
+    private func ended() {
+        if !synthesizer.isSpeaking { speaking = nil }
     }
 }
 

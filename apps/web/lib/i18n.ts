@@ -96,6 +96,7 @@ const translations: Record<string, Record<string, string>> = {
   "Reply": { ja: "返信" },
   "translating": { ja: "翻訳中" },
   "React": { ja: "リアクション" },
+  "Say it aloud": { ja: "読み上げる" },
 
   // Room header + hype
   "Display settings": { ja: "表示設定" },

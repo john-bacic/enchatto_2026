@@ -10,6 +10,7 @@ import { ReactionBar, ReactionBarPills } from "@/components/reaction-bar";
 import { MessageImage } from "@/components/message-image";
 import { MessageDrawing } from "@/components/message-drawing";
 import { VoiceMessage } from "@/components/message-voice";
+import { SpeakButton } from "@/components/speak-button";
 import { AvatarDisc } from "@/components/ui/avatar";
 import { Chatto } from "@/components/ui/chatto";
 import { EmojiArt, Icon } from "@/components/ui/icon";
@@ -373,10 +374,15 @@ export const MessageItem = memo(function MessageItem({
                           {message.processing!.romaji}
                         </p>
                       )}
-                      {hasSecondary && (
-                        <p>
+                      {hasSecondary && secondary && (
+                        <p className="ec-tr-line">
                           <span className="ec-tr-tag">{preferredLanguage === "ja" ? "EN" : "JA"}</span>
-                          {secondary}
+                          <span className="ec-tr-text">{secondary}</span>
+                          <SpeakButton
+                            text={secondary}
+                            speakLang={preferredLanguage === "ja" ? "en" : "ja"}
+                            lang={lang}
+                          />
                         </p>
                       )}
                     </div>

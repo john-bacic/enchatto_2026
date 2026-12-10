@@ -958,7 +958,38 @@
   font-style: normal;
   line-height: 1.5;
   vertical-align: 2px;
+  flex-shrink: 0;
 }
+.ec-tr-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ec-tr-text { flex: 1; min-width: 0; }
+.ec-speak {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -2px -4px 0;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.ec-speak:hover { transform: translateY(-1px); }
+.ec-speak:active { transform: translateY(1px); box-shadow: none; }
+.ec-speak.on { background: var(--yellow); }
+.ec-speak.busy { opacity: 0.55; }
+.ec-speak.fail { background: var(--red); color: #fff; }
+.ec-msg.own .ec-speak {
+  background: rgba(255, 255, 255, 0.92);
+}
+.ec-msg.own .ec-speak.on { background: var(--yellow); }
 /* ─── Voice messages ─── */
 .ec-vm { display: flex; align-items: center; gap: 10px; min-width: min(232px, 64vw); }
 .ec-vm-dot {
